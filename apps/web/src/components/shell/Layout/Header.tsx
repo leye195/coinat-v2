@@ -41,6 +41,11 @@ const Header = () => {
           </Link>
         </div>
         <div className={cn('flex items-center gap-3')}>
+          <Link href="/portfolio">
+            <Text fontSize="14px" color={palette.white}>
+              내 투자
+            </Text>
+          </Link>
           <Link href="/watchlist">
             <Text fontSize="14px" color={palette.white}>
               관심종목
