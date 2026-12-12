@@ -61,8 +61,8 @@ const PortfolioPage = () => {
     names.delete('BTC');
     return ['BTC', ...[...names].sort()].map((name) => ({ name }));
   }, [krwCoinData, usdtCoinData]);
-  // The chart page only accepts coins from the KRW list and redirects home
-  // for anything else, so only those get a chart link.
+  // The chart page validates a code against its market's list: KRW-list
+  // coins open as KRW, the rest (USDT list) as USDT.
   const krwSymbols = useMemo(
     () => new Set(['BTC', ...(krwCoinData || []).map(({ name }) => name)]),
     [krwCoinData],
@@ -119,7 +119,9 @@ const PortfolioPage = () => {
               isPricePending={isPricePending}
             />
             <HoldingList
-              hasChart={(symbol) => krwSymbols.has(symbol)}
+              chartTypeOf={(symbol) =>
+                krwSymbols.has(symbol) ? 'KRW' : 'USDT'
+              }
               rows={sortedRows}
               sortKey={sortKey}
               onSortChange={setSortKey}

@@ -118,11 +118,24 @@ export const reCalculateTimeStamp = (
   return Math.floor(timestamp / 24 / 60 / 60 / 1000) * 24 * 60 * 60 * 1000;
 };
 
+/**
+ * @description KRW 가격 크기에 맞는 소수점 자릿수 (1원 미만 코인이 0으로 보이지 않도록)
+ * @param price KRW 가격
+ */
+export const getKrwFractionDigits = (price: number): number => {
+  const abs = Math.abs(price);
+  if (abs === 0 || abs >= 1) return 2;
+  if (abs >= 0.01) return 4;
+  return 8;
+};
+
 export const formatPrice = (
   price: number,
   exchangeRate: number,
   symbol: string,
 ) => {
   const value = price * exchangeRate;
-  return symbol === 'KRW' ? setComma(value) : price.toFixed(8);
+  return symbol === 'KRW'
+    ? setComma(value, getKrwFractionDigits(value))
+    : price.toFixed(8);
 };

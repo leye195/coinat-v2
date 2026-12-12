@@ -26,8 +26,8 @@ type Props = {
   onSortChange: (key: SortKey) => void;
   onEdit: (holding: HoldingRow) => void;
   onAdd: () => void;
-  // Whether the chart page can show this symbol.
-  hasChart: (symbol: string) => boolean;
+  // Market to open the chart page with for a symbol.
+  chartTypeOf: (symbol: string) => ChartType;
 };
 
 type Cell = { label: string; node: ReactNode };
@@ -129,35 +129,35 @@ const VIEWS: Record<
   },
 };
 
-const Coin = ({ symbol, hasChart }: { symbol: string; hasChart: boolean }) => {
-  const content = (
-    <>
-      <picture>
-        <img
-          className="w-6 min-w-5 rounded-full"
-          alt=""
-          src={getCoinSymbolImage(symbol)}
-          width={24}
-          height={24}
-        />
-      </picture>
-      {symbol}
-    </>
-  );
-  const className = 'flex w-fit items-center gap-2 font-semibold text-fg';
+type ChartType = 'KRW' | 'USDT';
 
-  if (!hasChart) return <div className={cn(className)}>{content}</div>;
-
-  return (
-    <Link
-      href={`/trading-view?code=${symbol}&type=KRW`}
-      aria-label={`${symbol} 차트 보기`}
-      className={cn(className, 'hover:underline')}
-    >
-      {content}
-    </Link>
-  );
-};
+const Coin = ({
+  symbol,
+  chartType,
+}: {
+  symbol: string;
+  chartType: ChartType;
+}) => (
+  <Link
+    href={`/trading-view?code=${symbol}&type=${chartType}`}
+    aria-label={`${symbol} 차트 보기`}
+    className={cn(
+      'flex w-fit items-center gap-2 font-semibold text-fg',
+      'hover:underline',
+    )}
+  >
+    <picture>
+      <img
+        className="w-6 min-w-5 rounded-full"
+        alt=""
+        src={getCoinSymbolImage(symbol)}
+        width={24}
+        height={24}
+      />
+    </picture>
+    {symbol}
+  </Link>
+);
 
 const EditButton = ({
   symbol,
@@ -185,7 +185,7 @@ const HoldingList = ({
   onSortChange,
   onEdit,
   onAdd,
-  hasChart,
+  chartTypeOf,
 }: Props) => {
   const listView = usePortfolioStore((s) => s.listView);
   const setListView = usePortfolioStore((s) => s.setListView);
@@ -289,7 +289,7 @@ const HoldingList = ({
                   view.cols,
                 )}
               >
-                <Coin symbol={row.symbol} hasChart={hasChart(row.symbol)} />
+                <Coin symbol={row.symbol} chartType={chartTypeOf(row.symbol)} />
                 {cells.map(({ label, node }) => (
                   <div key={label}>{node}</div>
                 ))}
@@ -298,7 +298,10 @@ const HoldingList = ({
 
               <div className={cn('hidden flex-col gap-3 max-md:flex')}>
                 <div className={cn('flex items-center justify-between')}>
-                  <Coin symbol={row.symbol} hasChart={hasChart(row.symbol)} />
+                  <Coin
+                    symbol={row.symbol}
+                    chartType={chartTypeOf(row.symbol)}
+                  />
                   <EditButton symbol={row.symbol} onClick={() => onEdit(row)} />
                 </div>
                 <dl className={cn('m-0 grid grid-cols-3 gap-2')}>
