@@ -24,7 +24,7 @@ type ModalState = { mode: 'add' } | { mode: 'edit'; holding: Holding };
 
 const PortfolioPage = () => {
   const mounted = useMounted();
-  const { krwCoinData } = useCoinList();
+  const { krwCoinData, usdtCoinData } = useCoinList();
 
   const tickers = useCryptoSocketStore((s) => s.tickers);
   const btcKrw = useCryptoSocketStore((s) => s.btcKrw);
@@ -51,14 +51,20 @@ const PortfolioPage = () => {
   };
   const sortedRows = useMemo(() => sortRows(rows, sortKey), [rows, sortKey]);
 
-  // BTC is not part of the KRW coin list but is registerable.
-  const coinData = useMemo(
-    () => [
-      { name: 'BTC' },
-      ...(krwCoinData || [])
-        .filter(({ name }) => name !== 'BTC')
-        .map(({ name }) => ({ name })),
-    ],
+  // Search universe: the USDT market list (Upbit KRW coins that also trade on
+  // Binance USDT) plus the smaller KRW list, with BTC (in neither) first.
+  const coinData = useMemo(() => {
+    const names = new Set<string>();
+    [...(usdtCoinData || []), ...(krwCoinData || [])].forEach(({ name }) =>
+      names.add(name),
+    );
+    names.delete('BTC');
+    return ['BTC', ...[...names].sort()].map((name) => ({ name }));
+  }, [krwCoinData, usdtCoinData]);
+  // The chart page only accepts coins from the KRW list and redirects home
+  // for anything else, so only those get a chart link.
+  const krwSymbols = useMemo(
+    () => new Set(['BTC', ...(krwCoinData || []).map(({ name }) => name)]),
     [krwCoinData],
   );
   const registeredSymbols = useMemo(
@@ -113,6 +119,7 @@ const PortfolioPage = () => {
               isPricePending={isPricePending}
             />
             <HoldingList
+              hasChart={(symbol) => krwSymbols.has(symbol)}
               rows={sortedRows}
               sortKey={sortKey}
               onSortChange={setSortKey}
