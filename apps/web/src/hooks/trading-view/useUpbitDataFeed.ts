@@ -14,6 +14,7 @@ import { useExchangeData } from 'hooks/queries';
 import { useUpbitSeriesData } from 'hooks/queries/useUpbitCandles';
 import { getUpbitCandles } from '@/api';
 import { getCandleKey, getUnitKey } from '@/lib/trading-view/utils';
+import { getKrwFractionDigits } from '@/lib/utils';
 import { useCryptoSocketStore } from '@/store/socket';
 import { useThemeStore } from '@/store/theme';
 import { palette } from '@/styles/variables';
@@ -224,6 +225,11 @@ const useUpbitDataFeed = ({
         seriesRef.current = null;
       }
 
+      // 1원 미만 코인은 소수 2자리로는 전부 0.00으로 보이므로 가격 크기에 맞춘다.
+      const lastClose = seriesData[seriesData.length - 1]?.close ?? 0;
+      const krwDigits = getKrwFractionDigits(lastClose);
+      const krwMinMove = krwDigits === 2 ? 0.001 : 1 / 10 ** krwDigits;
+
       // 새 시리즈 생성
       const newSeries = chartRef.current.addSeries(CandlestickSeries, {
         upColor: palette.red,
@@ -233,8 +239,8 @@ const useUpbitDataFeed = ({
         borderVisible: false,
         priceFormat: {
           type: 'price',
-          precision: type === 'BTC' ? 10 : 2, // 보여줄 소수점 자릿수
-          minMove: type === 'BTC' ? 0.0000000001 : 0.001, // 최소 단위
+          precision: type === 'BTC' ? 10 : krwDigits, // 보여줄 소수점 자릿수
+          minMove: type === 'BTC' ? 0.0000000001 : krwMinMove, // 최소 단위
         },
       });
       newSeries.setData(seriesData); // 새로운 단위 데이터 반영

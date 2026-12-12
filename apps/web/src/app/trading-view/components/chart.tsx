@@ -77,7 +77,11 @@ export default function Chart({ code, type }: ChartProps) {
   useEffect(
     function redirectOnUnknownCode() {
       const checkCodeValidation = async () => {
-        const response = await getCoins(type === 'BTC' ? 'BTC' : 'KRW');
+        // USDT-market coins are charted on their Upbit KRW pair, but they
+        // are listed under the USDT market, so validate against that list.
+        const response = await getCoins(
+          type === 'BTC' ? 'BTC' : type === 'USDT' ? 'USDT' : 'KRW',
+        );
         const data = response.find((item: Coin) => item.name === code);
 
         if (!data) {
