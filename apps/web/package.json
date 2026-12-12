@@ -60,7 +60,7 @@
     "@types/dompurify": "^3.2.0",
     "@types/jest": "^29.5.12",
     "@types/lodash.sortby": "^4.7.9",
-    "@types/node": "^20.14.8",
+    "@types/node": "^26",
     "@types/qs": "^6.9.15",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
